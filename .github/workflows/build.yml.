@@ -1,0 +1,44 @@
+name: Compilar Drecorder APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o código da versão v0.4.0
+        uses: actions/checkout@v4
+        with:
+          repository: dhhxfggg2023/Drecorder
+          ref: d72174de278772cbf3388f181d37428322ea6aac
+
+      - name: Preparar Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar componentes do Android
+        run: sdkmanager "platforms;android-37" "build-tools;36.1.0"
+
+      - name: Compilar e testar
+        run: |
+          chmod +x gradlew
+          ./gradlew :core-audio:testDebugUnitTest :core-data:testDebugUnitTest :app:assembleDebug --console=plain
+
+      - name: Disponibilizar o APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: drecorder-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
